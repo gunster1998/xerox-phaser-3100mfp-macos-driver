@@ -1,0 +1,89 @@
+*PPD-Adobe: "4.3"
+*FormatVersion: "4.3"
+*FileVersion: "0.1"
+*LanguageVersion: English
+*LanguageEncoding: ISOLatin1
+*PCFileName: "P3100sgm.PPD"
+*Manufacturer: "Xerox"
+*Product: "(Phaser 3100MFP)"
+*cupsVersion: 1.2
+*cupsManualCopies: True
+*cupsFilter: "application/vnd.cups-raster 100 /usr/libexec/cups/filter/rastertosagem"
+*cupsModelNumber: 0
+*ModelName: "XeroxPhaser3100MFP-sagem"
+*ShortNickName: "Phaser 3100MFP sagem RE"
+*NickName: "Xerox Phaser 3100MFP (reverse-engineered SAG-GDI driver v0.1)"
+*PSVersion: "(3010.000) 81501"
+*LanguageLevel: "3"
+*ColorDevice: False
+*DefaultColorSpace: Gray
+*FileSystem: False
+*Throughput: "8"
+*LandscapeOrientation: Plus90
+*VariablePaperSize: False
+*TTRasterizer: Type42
+
+*OpenUI *PageSize/Media Size: PickOne
+*OrderDependency: 10 AnySetup *PageSize
+*DefaultPageSize: A4
+*PageSize A4/A4: "<</PageSize[595 842]/ImagingBBox null>>setpagedevice"
+*PageSize Letter/Letter: "<</PageSize[612 792]/ImagingBBox null>>setpagedevice"
+*PageSize Legal/Legal: "<</PageSize[612 1008]/ImagingBBox null>>setpagedevice"
+*PageSize A5/A5: "<</PageSize[420 595]/ImagingBBox null>>setpagedevice"
+*CloseUI: *PageSize
+
+*OpenUI *PageRegion: PickOne
+*OrderDependency: 10 AnySetup *PageRegion
+*DefaultPageRegion: A4
+*PageRegion A4/A4: "<</PageSize[595 842]/ImagingBBox null>>setpagedevice"
+*PageRegion Letter/Letter: "<</PageSize[612 792]/ImagingBBox null>>setpagedevice"
+*PageRegion Legal/Legal: "<</PageSize[612 1008]/ImagingBBox null>>setpagedevice"
+*PageRegion A5/A5: "<</PageSize[420 595]/ImagingBBox null>>setpagedevice"
+*CloseUI: *PageRegion
+
+*DefaultImageableArea: A4
+*ImageableArea A4/A4: "12.00 12.00 583.44 825.36"
+*ImageableArea Letter/Letter: "12.00 12.00 600.00 775.68"
+*ImageableArea Legal/Legal: "12.00 12.00 600.00 991.68"
+*ImageableArea A5/A5: "12.00 12.00 407.76 579.12"
+
+*DefaultPaperDimension: A4
+*PaperDimension A4/A4: "595.00 842.00"
+*PaperDimension Letter/Letter: "612.00 792.00"
+*PaperDimension Legal/Legal: "612.00 1008.00"
+*PaperDimension A5/A5: "420.00 595.00"
+
+*OpenUI *Resolution/Resolution: PickOne
+*OrderDependency: 20 AnySetup *Resolution
+*DefaultResolution: 600dpi
+*Resolution 600dpi/600 dpi: "<</HWResolution[600 600]/cupsColorOrder 0/cupsColorSpace 3/cupsBitsPerColor 8/cupsBitsPerPixel 8>>setpagedevice"
+*CloseUI: *Resolution
+
+*OpenUI *InputSlot/Input Source: PickOne
+*OrderDependency: 30 AnySetup *InputSlot
+*DefaultInputSlot: Auto
+*InputSlot Auto/Auto Select: "<</ManualFeed false/cupsMediaPosition 6>>setpagedevice"
+*InputSlot Tray1/Tray 1: "<</ManualFeed false/cupsMediaPosition 1>>setpagedevice"
+*InputSlot Manual/Manual Feed: "<</ManualFeed true/cupsMediaPosition 2>>setpagedevice"
+*CloseUI: *InputSlot
+
+*OpenUI *MediaType/Media Type: PickOne
+*OrderDependency: 30 AnySetup *MediaType
+*DefaultMediaType: Plain
+*MediaType Plain/Plain Paper: "<</MediaType(Plain Paper)/cupsMediaType 1>>setpagedevice"
+*MediaType Thick/Heavy: "<</MediaType(Heavy)/cupsMediaType 2>>setpagedevice"
+*CloseUI: *MediaType
+
+*OpenUI *EcoTonerMode/Eco Toner Mode: PickOne
+*OrderDependency: 40 AnySetup *EcoTonerMode
+*DefaultEcoTonerMode: Off
+*EcoTonerMode Off/Off: ""
+*EcoTonerMode On/On: ""
+*CloseUI: *EcoTonerMode
+
+*OpenUI *MirrorPrint/Mirror Print: PickOne
+*OrderDependency: 40 AnySetup *MirrorPrint
+*DefaultMirrorPrint: Off
+*MirrorPrint Off/Off: ""
+*MirrorPrint On/On: ""
+*CloseUI: *MirrorPrint

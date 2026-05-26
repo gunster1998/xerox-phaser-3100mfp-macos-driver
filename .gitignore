@@ -1,0 +1,26 @@
+# Xerox/Sagem proprietary material — never push
+xerox-driver/unpacked/
+xerox-driver/phaser3100mfp_mac.dmg
+xerox-driver/xerox.sw
+xerox-driver/xerox.sw.tar
+xerox-driver/disasm-*.txt
+xerox-driver/strings-*.txt
+xerox-driver/linux-printer.tar.gz
+
+# Build artifacts
+filter/rastertosagem
+*.o
+*.dSYM/
+
+# macOS junk
+.DS_Store
+._*
+
+# Claude Code local settings
+.claude/
+
+# Editor
+*.swp
+*~
+.vscode/
+foo2zjs/
