@@ -1,89 +1,97 @@
-# Xerox Phaser 3100MFP — CUPS driver for modern macOS (Apple Silicon)
+# Xerox Phaser 3100MFP — драйвер для современного macOS (Apple Silicon)
 
-A clean-room CUPS filter that makes the **Xerox Phaser 3100MFP** (a 2007 Sagem-built monochrome laser MFP) printable from **macOS Sequoia 15.x on Apple Silicon (arm64)** and any other modern macOS.
+CUPS-фильтр, собранный с нуля, который заставляет старый монохромный лазерный МФУ **Xerox Phaser 3100MFP** (2007 г., OEM — Sagem) печатать с **macOS Sequoia 15.x на Apple Silicon (arm64)** и других современных версий macOS.
 
-## Why this exists
+## Зачем
 
-Xerox / Sagem's last official driver shipped in **2008**, was 32-bit Mach-O (PowerPC + Intel), and stopped working when Apple removed 32-bit support in Catalina (10.15, 2019). The proprietary wire protocol (`SAG-GDI RL`) was never publicly documented. There is no vendor support for any 64-bit macOS.
+Официальный драйвер от Xerox/Sagem последний раз обновлялся в **2008 году**, поставлялся как 32-bit Mach-O бинарь (PowerPC + Intel) и перестал работать когда Apple убрала поддержку 32-bit в Catalina (10.15, 2019). Проприетарный протокол `SAG-GDI RL` нигде не задокументирован. Под любую 64-bit macOS вендор поддержки не предоставляет.
 
-This repository reverse-engineers that protocol and provides a small native arm64 CUPS filter implementing it from scratch.
+Этот проект — реверс протокола и нативный arm64 CUPS-фильтр, написанный с нуля по найденному формату.
 
-## Status
+## Состояние
 
-✅ Single-page printing of text, vector graphics, raster images, PDFs
-✅ Multi-page jobs
-✅ Floyd–Steinberg dithering (8 bpp grayscale → 1 bpp)
-✅ Page metadata: paper size, input slot, media type, eco mode, mirror
-✅ Appears in *System Settings → Printers & Scanners*, works from any Print dialog
-✅ Pure C, no dependency on the deprecated `libcupsimage`
+- ✅ Одностраничная печать (текст, векторная графика, растр, PDF)
+- ✅ Многостраничные документы
+- ✅ Floyd–Steinberg dithering (8 bpp grayscale → 1 bpp)
+- ✅ Поддержка опций PPD: размер бумаги, лоток, тип носителя, EcoToner, MirrorPrint
+- ✅ Появляется в **System Settings → Printers & Scanners**
+- ✅ Работает из Print-диалога любого Mac-приложения (Preview, Safari, Word, Pages, Chrome…)
+- ✅ Чистый C, без зависимости от устаревшей `libcupsimage`
 
-Built and tested on macOS Sequoia 15.7.3 on Apple Silicon. Should work on Intel macs too — the filter is plain C against `libcups`.
+Проверено на macOS Sequoia 15.7.3, Apple Silicon. Должно работать и на Intel-маках — фильтр просто компилится против системного `libcups`.
 
-## Installation
+## Установка
 
-Requires Xcode command-line tools (`clang`, `make`) and Homebrew is **not** required.
+Нужны Xcode Command-Line Tools (`clang`, `make`). Homebrew **не** нужен.
 
 ```sh
-# Build
+# Сборка
 cd filter
 make
 
-# Install filter (system path, root-owned for CUPS to accept it)
+# Установка фильтра в системный каталог (нужны права root, иначе CUPS его отвергнет)
 sudo install -m 555 -o root -g wheel rastertosagem /usr/libexec/cups/filter/rastertosagem
 
-# Connect the printer via USB, then add it to CUPS using the included PPD
+# Подключите принтер по USB, узнайте его serial
+lpinfo -v | grep -i xerox
+# → direct usb://XEROX/Phaser%203100MFP?serial=L509236LE572792
+
+# Добавьте очередь CUPS
 sudo lpadmin -p PhaserSagem -E \
-    -v "usb://XEROX/Phaser%203100MFP?serial=<YOUR_PRINTER_SERIAL>" \
+    -v "usb://XEROX/Phaser%203100MFP?serial=ВАШ_SERIAL" \
     -P Phaser3100MFP-sagem.ppd
 ```
 
-To find your printer's USB serial: `lpinfo -v | grep -i xerox`.
+После этого принтер появится в **System Settings → Printers & Scanners** и в Print-диалоге любого Mac-приложения.
 
-The printer will then appear in *System Settings → Printers & Scanners* and in every Mac app's Print dialog.
+## Что в репозитории
 
-## Files
-
-| File | Purpose |
+| Файл | Что это |
 |---|---|
-| `filter/rastertosagem.c` | The CUPS filter, ~250 lines of C |
-| `filter/Makefile` | Build / install / uninstall |
+| `filter/rastertosagem.c` | сам CUPS-фильтр, ~250 строк на C |
+| `filter/Makefile` | сборка / установка / удаление |
 | `filter/Phaser3100MFP-sagem.ppd` | PostScript Printer Description |
-| `xerox-driver/FINDINGS.md` | Full reverse-engineering write-up |
+| `xerox-driver/FINDINGS.md` | подробный technical writeup реверса |
 
-## How the wire format works (short version)
+## Как устроен wire-формат (коротко)
 
-For a full byte-level reference see `xerox-driver/FINDINGS.md`. In brief:
+Полный байт-уровневый разбор в `xerox-driver/FINDINGS.md`. В двух словах:
 
 ```
 [PJL prologue: UEL + USTATUS=OFF + DUPLEX=OFF + ENTER LANGUAGE=GDI_RL]
-[SAG-GDI signature (78 ASCII bytes) + 8-byte magic 10 00 02 00 00 00 00 00]
+[SAG-GDI signature (78 ASCII байт) + 8-byte magic 10 00 02 00 00 00 00 00]
 
-for each page:
-  [0x11 block: 21-byte page metadata (size, slot, media, …)]
-  [0x12 block: 6-byte header + RLE-encoded scanlines for the whole page]
-  [0x13 block: 6-byte end-of-page marker 13 00 00 00 00 00]
+для каждой страницы:
+  [0x11 block: 21 байт метаданных страницы (размер, лоток, носитель, …)]
+  [0x12 block: 6-байт заголовок + RLE-кодированные строки сканирования всей страницы]
+  [0x13 block: 6-байт маркер конца страницы: 13 00 00 00 00 00]
 
 [PJL EOJ + UEL]
 ```
 
-The RLE on each scanline of 1bpp data uses a positional code:
-* `0bbcccccc` (1 byte) — run of 0/1 pixels of length `cccccc` (1–63)
-* `10bcccccc nnnnnnnn` (2 bytes) — extended run of length `cccccc + (nnnnnnnn << 6)` (up to ~16 384 px)
+RLE на каждой строке (1 bpp данные) использует позиционный код:
 
-The single most critical PJL command — without which the printer USB-stalls beyond ~50 KB — is:
+* `0bbcccccc` (1 байт) — run из 0/1-пикселей длиной `cccccc` (1–63)
+* `10bcccccc nnnnnnnn` (2 байта) — расширенный run длиной `cccccc + (nnnnnnnn << 6)` (до ~16 384 px)
+
+Самая критичная PJL-команда, без которой принтер по USB stall-ит после ~50 KB:
 
 ```
 @PJL ENTER LANGUAGE = GDI_RL
 ```
 
-## License
+## Лицензия
 
-This filter and the documentation are released under the **MIT License** — see `LICENSE`.
+Фильтр и документация — **MIT License**, см. `LICENSE`.
 
-The reverse-engineering was done from publicly available driver binaries shipped by Xerox / Sagem under their own license; this repository contains **no** proprietary binaries, disassembly, or extracted code from those drivers. All code here is original work, written from observation of the wire format.
+Реверс делался по публично распространяемому Xerox/Sagem драйверу под их собственной лицензией. В этом репозитории **нет** проприетарных бинарей, дизассемблера или извлечённого из этих драйверов кода — только наблюдения за wire-форматом и оригинальная реализация на C.
 
-## Acknowledgements
+## Благодарности
 
-Reverse-engineered in a single Claude Code session. Special thanks to whoever wrote the Apache-licensed CUPS sample driver in cups-1.1, which let us short-circuit the dithering analysis.
+Реверс сделан в одну сессию [Claude Code](https://claude.com/claude-code). Спасибо тем, кто когда-то написал Apache-licensed CUPS sample driver в cups-1.1 — это помогло срезать угол по части реализации дизеринга.
 
-Bug reports & pull requests welcome.
+Issues и pull requests приветствуются. Особенно интересны:
+
+* порт на Linux (фильтр должен заработать «как есть», нужно проверить);
+* поддержка landscape-ориентации через PPD (сейчас работает через `lp -o landscape`);
+* поддержка scanner-части МФУ (SANE backend для USB-ID 0x0924:0x3cef).
